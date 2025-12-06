@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: message-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: message-service
+  template:
+    metadata:
+      labels:
+        app: message-service
+    spec:
+      containers:
+        - name: message-service
+          image: message-service:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8084
+          env:
+          # ❌ تم حذف SPRING_PROFILES_ACTIVE نهائياً
+          # إذا كان الميساج سيرفيس يحتاج DB vars (mysql-message)، لازم نضيفها هنا.
+          # لكنك لسه ما أرسلتي mysql-message-deployment، فتركتها بدون DB vars.
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: message-service
+spec:
+  selector:
+    app: message-service
+  type: NodePort
+  ports:
+    - protocol: TCP
+      port: 8084
+      targetPort: 8084
+      nodePort: 30084

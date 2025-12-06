@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: encounter-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: encounter-service
+  template:
+    metadata:
+      labels:
+        app: encounter-service
+    spec:
+      containers:
+        - name: encounter-service
+          image: encounter-service:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8083
+          env:
+          # ❌ تم حذف SPRING_PROFILES_ACTIVE نهائياً
+          # (إذا كان عندك DB env vars أضيفيهم هنا، ولكن encounter يستخدم DB منفصل mysql-encounter)
+          # لا نزّلتي DB settings هنا، لذلك ما نضيف شي جديد
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: encounter-service
+spec:
+  selector:
+    app: encounter-service
+  type: NodePort
+  ports:
+    - protocol: TCP
+      port: 8083
+      targetPort: 8083
+      nodePort: 30083
